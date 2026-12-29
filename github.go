@@ -104,7 +104,7 @@ func fetchIssues(ctx context.Context, client *http.Client, baseURL, repo, token 
 	return issues, nil
 }
 
-func fetchAllIssues(ctx context.Context, repos []string, client *http.Client, baseURL, repo, token string) []fetchResult {
+func fetchAllIssues(ctx context.Context, repos []string, client *http.Client, baseURL, token string) []fetchResult {
 	ch := make(chan fetchResult, len(repos))
 	var wg sync.WaitGroup
 	for _, repo := range repos {
