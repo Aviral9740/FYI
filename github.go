@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"sync"
 )
 
 type label struct {
@@ -25,6 +26,12 @@ type issue struct {
 	Labels      []label     `json:"labels"`
 	Assignee    []assignees `json:"assignees"`
 	PullRequest *struct{}   `json:"pull_request"`
+}
+
+type fetchResult struct {
+	Repo   string
+	Issues []issue
+	Err    error
 }
 
 func validateRepo(repo string) (owner, name string, err error) {
@@ -95,4 +102,24 @@ func fetchIssues(ctx context.Context, client *http.Client, baseURL, repo, token 
 		return nil, fmt.Errorf("fetch repo %s: %w", repo, err)
 	}
 	return issues, nil
+}
+
+func fetchAllIssues(ctx context.Context, repos []string, client *http.Client, baseURL, repo, token string) []fetchResult {
+	ch := make(chan fetchResult, len(repos))
+	var wg sync.WaitGroup
+	for _, repo := range repos {
+		wg.Add(1)
+		go func(r string) {
+			defer wg.Done()
+			temp, err := fetchIssues(ctx, client, baseURL, r, token)
+			ch <- fetchResult{Repo: r, Issues: temp, Err: err}
+		}(repo)
+	}
+	wg.Wait()
+	close(ch)
+	results := make([]fetchResult, 0, len(repos))
+	for item := range ch {
+		results = append(results, item)
+	}
+	return results
 }
