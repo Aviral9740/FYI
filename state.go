@@ -49,7 +49,7 @@ func diffCheck(state map[string]int, repo string, issues []issue) []issue {
 			newIssues = append(newIssues, item)
 		}
 	}
-	if len(issues) > 0 && !seen {
+	if len(issues) > 0 || !seen {
 		state[repo] = maxNum
 	}
 	return newIssues

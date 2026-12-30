@@ -23,7 +23,7 @@ func main(){
 
 func run() error{
 	reposFlag := flag.String("repo","","comma-separated names of github repos in owner/name format(required)")
-	topic := flag.String("ntfy-topic","","ntfy.sh topic name(required)")
+	topic := flag.String("topic","","ntfy.sh topic name(required)")
 	statePath := flag.String("path","state.json","path to json file containing the state of the repos")
 	timeout := flag.Duration("timeout",30*time.Second,"overall timeout for the run")
 	flag.Parse()
